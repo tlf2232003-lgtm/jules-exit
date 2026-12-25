@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>JulesExit — Audit Google Jules Exports Offline Before Dec 31</title>
+  <meta name="description" content="100% offline browser tool to audit jules-export zips, verify error_count: 0, scrub leaked env keys, and convert memories &amp; scripts to AGENTS.md and .cursorrules.">
+  <link rel="canonical" href="https://tlf2232003-lgtm.github.io/jules-exit/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JulesExit — Google Jules Dec 31 Offline Export Auditor &amp; Migrator">
+  <meta property="og:description" content="Verify error_count == 0, catch missing sessions/patches, scrub env-variables.json secrets, and convert Jules memories &amp; setup scripts to AGENTS.md + .cursorrules — 100% offline (CSP connect-src 'none').">
+  <meta property="og:url" content="https://tlf2232003-lgtm.github.io/jules-exit/">
+  <meta property="og:image" content="https://tlf2232003-lgtm.github.io/jules-exit/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JulesExit — Audit &amp; Migrate Your Google Jules Export Before Dec 31">
+  <meta name="twitter:description" content="100% offline browser auditor for jules-export folders &amp; ZIPs. Verify error_count, scrub secrets, and convert to AGENTS.md, .cursorrules &amp; .patch archive.">
+  <meta name="twitter:image" content="https://tlf2232003-lgtm.github.io/jules-exit/assets/og-image.png">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "JulesExit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser (100% Offline)",
+    "description": "100% offline auditor and migrator for Google Jules exports prior to the December 31, 2026 shutdown.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should I check error_count in my Google Jules export before Dec 31?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Google's official migration documentation advises verifying that error_count is 0 after exporting. A non-zero error_count or missing repoMetadata, setup scripts, patches, or session logs means your archive is incomplete and should be re-exported before Jules shuts down on December 31, 2026."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does JulesExit upload my env-variables.json or session logs anywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. JulesExit enforces Content-Security-Policy connect-src 'none' with zero external scripts or network calls. You can turn off Wi-Fi before dropping your jules-export folder or ZIP."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What formats can JulesExit convert my Jules export into?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It compiles your Jules memories, setup scripts, and repo rules into portable AGENTS.md and .cursorrules files, generates a secret-free .env.example from env-variables.json, and packages session plans and .patch files into a clean local ZIP bundle."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">JulesExit</span>
+        <span class="pill pill-safe">CSP: connect-src 'none'</span>
+      </div>
+      <div class="countdown-pill" id="countdown-pill">Shutdown Dec 31, 2026: calculating...</div>
+      <nav class="nav">
+        <a href="#workspace">Auditor</a>
+        <a href="#pro">Pro ($15)</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="alert-banner">
+        <strong>Google Jules Shutdown — Dec 31, 2026:</strong> Your code and PRs stay on GitHub, but settings, <code>env-variables.json</code>, scheduled tasks, memories, setup scripts, and session logs disappear after Dec 31. Verify <code>"error_count": 0</code> and migrate offline now.
+      </div>
+      <h1>Audit &amp; Migrate Your Google Jules Export Before Dec 31 — 100% Offline</h1>
+      <p class="hero-sub">Drop your <code>jules-export</code> folder or <code>.zip</code> into the browser. Check <code>error_count</code> and missing artifacts, scrub secrets in <code>env-variables.json</code> &amp; activity logs, and convert memories, setup scripts, and plans into <code>AGENTS.md</code>, <code>.cursorrules</code>, and <code>.patch</code> bundles.</p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop jules-export zip or files here">
+        <input id="file-input" type="file" multiple accept=".zip,.json,.jsonl,.sh,.patch,.diff,.md,.txt" hidden>
+        <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
+        <div class="dropzone-icon" aria-hidden="true">OFFLINE AUDIT</div>
+        <div class="dropzone-title">Drop your <code>jules-export.zip</code> or export files here</div>
+        <div class="dropzone-hint">Or pick your entire <code>jules-export/</code> folder &bull; Zero bytes leave your device</div>
+        <div class="dropzone-actions">
+          <button id="btn-folder" type="button" class="btn btn-primary">Select jules-export Folder</button>
+          <button id="btn-files" type="button" class="btn btn-secondary">Select ZIP / JSON Files</button>
+          <button id="btn-sample" type="button" class="btn btn-secondary">Load Sample Export (With Warnings)</button>
+          <button id="btn-clear" type="button" class="btn btn-ghost hidden">Clear</button>
+        </div>
+        <div id="status-line" class="status-line">Ready. Waiting for local Jules export.</div>
+      </div>
+
+      <div class="trust-grid">
+        <div class="trust-item"><strong>Integrity Audit (Free)</strong><span>Checks <code>error_count</code>, missing <code>repoMetadata</code>, setup scripts, sessions &amp; patches.</span></div>
+        <div class="trust-item"><strong>Secret Scrubbing (Free)</strong><span>Flags keys in <code>env-variables.json</code> &amp; logs, outputs redacted JSON + <code>.env.example</code>.</span></div>
+        <div class="trust-item"><strong>Portable Migration</strong><span>Compiles memories &amp; scripts into <code>AGENTS.md</code>, <code>.cursorrules</code> &amp; clean <code>.patch</code> ZIP.</span></div>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace hidden">
+      <div class="kpi-grid">
+        <div id="kpi-error-card" class="kpi-card">
+          <span class="kpi-label">error_count</span>
+          <strong id="kpi-errors" class="kpi-value">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Sessions Found</span>
+          <strong id="kpi-sessions" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Memories / Scripts</span>
+          <strong id="kpi-assets" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Patches Found</span>
+          <strong id="kpi-patches" class="kpi-value">0</strong>
+        </div>
+        <div id="kpi-secrets-card" class="kpi-card">
+          <span class="kpi-label">Secrets Flagged</span>
+          <strong id="kpi-secrets" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <div id="free-limit-banner" class="limit-banner hidden">
+        <div>
+          <strong>Free Tier Active:</strong> Full integrity audit &amp; secret scan are unlocked. Session preview &amp; export are limited to <strong>1 session</strong> (you have <span id="total-sessions-inline">0</span>).
+        </div>
+        <a href="#pro" class="btn btn-primary btn-sm">Unlock All Sessions ($15)</a>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="audit" role="tab" aria-selected="true">1. Integrity Audit <span id="badge-audit" class="badge">0</span></button>
+        <button class="tab" data-tab="secrets" role="tab" aria-selected="false">2. Secrets &amp; Env Scrub <span id="badge-secrets" class="badge badge-danger">0</span></button>
+        <button class="tab" data-tab="sessions" role="tab" aria-selected="false">3. Sessions Preview <span id="badge-sessions" class="badge">0</span></button>
+        <button class="tab" data-tab="migrate" role="tab" aria-selected="false">4. Export AGENTS.md / .cursorrules / ZIP</button>
+      </div>
+
+      <!-- TAB 1: INTEGRITY AUDIT -->
+      <div id="panel-audit" class="panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Export Completeness &amp; Integrity Scorecard</h2>
+            <p class="muted">Checks official Jules export requirements before the Dec 31 permanent shutdown.</p>
+          </div>
+          <button id="btn-dl-audit" type="button" class="btn btn-secondary btn-sm">Download Audit Report (MD)</button>
+        </div>
+        <div id="audit-list" class="audit-list"></div>
+      </div>
+
+      <!-- TAB 2: SECRETS & ENV -->
+      <div id="panel-secrets" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Secrets Detected in <code>env-variables.json</code> &amp; Activity Logs</h2>
+            <p class="muted">Sensitive environment variables and hardcoded API keys found in your export. Never commit raw values to Git.</p>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-dl-env-example" type="button" class="btn btn-secondary btn-sm">Download .env.example</button>
+            <button id="btn-dl-redacted-env" type="button" class="btn btn-primary btn-sm">Download Redacted env-variables.json</button>
+          </div>
+        </div>
+        <div id="secrets-empty" class="empty-state hidden">No secrets or environment variable values detected.</div>
+        <div class="table-wrap">
+          <table id="secrets-table" class="data-table">
+            <thead>
+              <tr>
+                <th>Type / Key</th>
+                <th>Severity</th>
+                <th>Masked Value</th>
+                <th>Source Location</th>
+              </tr>
+            </thead>
+            <tbody id="secrets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: SESSIONS PREVIEW -->
+      <div id="panel-sessions" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Session Plans &amp; Activity Preview</h2>
+            <p id="sessions-sub" class="muted">Free mode previews the first session. Unlock Pro for all sessions.</p>
+          </div>
+          <label class="checkbox-label">
+            <input id="toggle-mask" type="checkbox" checked>
+            <span>Mask detected secrets</span>
+          </label>
+        </div>
+        <div id="sessions-list" class="record-list"></div>
+      </div>
+
+      <!-- TAB 4: MIGRATE -->
+      <div id="panel-migrate" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Convert to Portable Agent Files &amp; Patch Archive</h2>
+            <p class="muted">Move your Jules memories, setup scripts, and session plans to Cursor, Claude Code, Codex, or Antigravity.</p>
+          </div>
+          <label class="checkbox-label highlight-toggle">
+            <input id="toggle-export-redact" type="checkbox" checked>
+            <span><strong>Scrub all secrets before export</strong> (Recommended)</span>
+          </label>
+        </div>
+
+        <div class="export-grid">
+          <article class="export-card">
+            <div class="export-tag">Universal Agent Standard</div>
+            <h3><code>AGENTS.md</code></h3>
+            <p>Combines your Jules memories, repo metadata, scheduled task summaries, and setup script commands into a clean repository <code>AGENTS.md</code>.</p>
+            <button id="btn-dl-agents" type="button" class="btn btn-primary">Download AGENTS.md</button>
+          </article>
+
+          <article class="export-card">
+            <div class="export-tag">Cursor / IDE Rules</div>
+            <h3><code>.cursorrules</code></h3>
+            <p>Generates a ready-to-drop <code>.cursorrules</code> file preserving your Jules coding conventions, memories, and test/setup commands.</p>
+            <button id="btn-dl-cursorrules" type="button" class="btn btn-primary">Download .cursorrules</button>
+          </article>
+
+          <article class="export-card">
+            <div class="export-tag">Complete Archive</div>
+            <h3>Full Migration Bundle (<code>.zip</code>)</h3>
+            <p>Packages <code>AGENTS.md</code>, <code>.cursorrules</code>, <code>.env.example</code>, extracted setup scripts, session plans (1 on Free, all on Pro), and all <code>.patch</code> files.</p>
+            <button id="btn-dl-bundle" type="button" class="btn btn-primary">Download Migration ZIP</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pro" class="pro-section">
+      <div class="pro-card">
+        <div class="pro-copy">
+          <span class="pill pill-accent">One-Time $15 &bull; Unlimited Local Use</span>
+          <h2>Export Every Session, Setup Script &amp; Patch Before Dec 31</h2>
+          <p>Free mode gives you the complete integrity audit, full secret scan, and 1-session conversion. Upgrade once to migrate multi-repo Jules archives with zero limits.</p>
+          <ul class="pro-list">
+            <li>Unlimited sessions converted to clean Markdown plans + metadata</li>
+            <li>Full <code>.patch</code> / <code>.diff</code> &amp; setup script extraction in one ZIP bundle</li>
+            <li>Full redacted activity logs + <code>AGENTS.md</code> + <code>.cursorrules</code> + <code>.env.example</code></li>
+            <li>Includes standalone offline HTML bundle for air-gapped developer machines</li>
+          </ul>
+        </div>
+        <div class="pro-cta-box">
+          <div class="price-tag">$15 <span>one-time</span></div>
+          <a id="link-pro-pack" href="https://soldevtools.sell.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Unlock Full Migration Pro ($15 One-Time) &rarr;</a>
+          <div class="unlock-box">
+            <label for="pro-key-input">Already purchased? Enter Pro code:</label>
+            <div class="unlock-row">
+              <input id="pro-key-input" type="text" class="input" placeholder="JULES-PRO-XXXX">
+              <button id="btn-unlock-pro" type="button" class="btn btn-secondary btn-sm">Unlock</button>
+            </div>
+            <div id="pro-status" class="muted small"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>What happens to my Jules data on Dec 31, 2026?</h3>
+          <p>Your GitHub repos, branches, and PRs remain untouched on GitHub. However, Jules settings, <code>env-variables.json</code>, scheduled tasks, memories, setup scripts, and session histories go permanently offline after Dec 31.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does <code>error_count</code> matter?</h3>
+          <p>Google's migration guide specifically calls out verifying <code>"error_count": 0</code> in your export output. Any non-zero count means part of the export failed and should be re-run before the shutdown deadline.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is this safe to use with <code>env-variables.json</code>?</h3>
+          <p>Yes. The page enforces <code>Content-Security-Policy: connect-src 'none'</code> and loads zero remote scripts. You can disconnect Wi-Fi completely before selecting your <code>jules-export</code> folder.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>JulesExit &bull; Independent offline migration utility (not affiliated with Google).</span>
+      <span>100% client-side &bull; CSP <code>connect-src 'none'</code></span>
+    </div>
+  </footer>
+
+  <script src="./assets/affiliates.js"></script>
+  <script src="./assets/jules.js"></script>
+</body>
+</html>
